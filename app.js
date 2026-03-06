@@ -1,3 +1,4 @@
+require('dotenv').config();
 var createError = require('http-errors');
 var express = require('express');
 var path = require('path');
@@ -25,7 +26,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 
 
-mongoose.connect('mongodb://localhost:27017/NNPTUD-C6');
+mongoose.connect(process.env.MONGODB_URI);
 mongoose.connection.on('connected', function () {
   console.log("connected");
 })
@@ -37,6 +38,7 @@ app.use('/', require('./routes/index'));
 app.use('/api/v1/users', require('./routes/users'));
 app.use('/api/v1/products', require('./routes/products'))
 app.use('/api/v1/categories', require('./routes/categories'))
+app.use('/api/v1/roles', require('./routes/roles'))
 // catch 404 and forward to error handler
 app.use(function (req, res, next) {
   next(createError(404));
