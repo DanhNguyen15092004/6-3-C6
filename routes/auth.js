@@ -1,10 +1,14 @@
 var express = require('express');
 var router = express.Router();
 let userController = require('../controllers/users')
-let { RegisterValidator, handleResultValidator } = require('../utils/validatorHandler')
+let { RegisterValidator, handleResultValidator, changePasswordValidator } = require('../utils/validatorHandler')
 let bcrypt = require('bcrypt')
 let jwt = require('jsonwebtoken')
 let {checkLogin} = require('../utils/authHandler')
+let fs = require('fs')
+let path = require('path')
+let privateKey = fs.readFileSync(path.join(__dirname, '../keys/private.key'))
+let publicKey = fs.readFileSync(path.join(__dirname, '../keys/public.key'))
 /* GET home page. */
 router.post('/register', RegisterValidator, handleResultValidator, async function (req, res, next) {
     let newUser = userController.CreateAnUser(
@@ -32,8 +36,9 @@ router.post('/login', async function (req, res, next) {
             await userController.SuccessLogin(getUser);
             let token = jwt.sign({
                 id: getUser._id
-            },"secret",{
-                expiresIn:'30d'
+            }, privateKey, {
+                algorithm: 'RS256',
+                expiresIn: '30d'
             })
             res.send(token)
         } else {
@@ -43,8 +48,19 @@ router.post('/login', async function (req, res, next) {
     }
 
 });
-router.get('/me',checkLogin,function(req,res,next){
+router.get('/me', checkLogin, function (req, res, next) {
     res.send(req.user)
+})
+
+router.put('/change-password', checkLogin, changePasswordValidator, handleResultValidator, async function (req, res, next) {
+    let { oldPassword, newPassword } = req.body;
+    let user = req.user;
+    if (!bcrypt.compareSync(oldPassword, user.password)) {
+        return res.status(400).send("oldPassword khong dung");
+    }
+    user.password = newPassword;
+    await user.save();
+    res.send({ message: "doi mat khau thanh cong" });
 })
 
 

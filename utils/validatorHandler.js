@@ -29,6 +29,10 @@ module.exports = {
         body('password').notEmpty().withMessage().isStrongPassword(options.password).withMessage(`password dai it nhat ${options.password.minLength} ki tu, trong do co it nhat ${options.password.minNumbers} so ${options.password.minUppercase} chu hoa ${options.password.minLowercase} chu thuong ${options.password.minSymbols} ki tu dac biet`),
     ]
     ,
+    changePasswordValidator: [
+        body('oldPassword').notEmpty().withMessage("oldPassword khong duoc rong"),
+        body('newPassword').notEmpty().withMessage("newPassword khong duoc rong").isStrongPassword(options.password).withMessage(`newPassword dai it nhat ${options.password.minLength} ki tu, trong do co it nhat ${options.password.minNumbers} so ${options.password.minUppercase} chu hoa ${options.password.minLowercase} chu thuong ${options.password.minSymbols} ki tu dac biet`),
+    ],
     handleResultValidator: function (req, res, next) {
         let result = validationResult(req);
         if (result.errors.length > 0) {
