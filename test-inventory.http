@@ -1,0 +1,83 @@
+@baseUrl = http://localhost:3000/api/v1
+
+### ========== CATEGORIES ==========
+
+### Bước 1: Tạo category trước - copy _id từ response
+POST {{baseUrl}}/categories
+Content-Type: application/json
+
+{
+  "name": "Bàn ủi",
+  "description": "Đồ nội thất"
+}
+
+### GET tất cả categories (để lấy ID nếu đã có)
+GET {{baseUrl}}/categories
+
+### ========== PRODUCTS ==========
+
+### Bước 2: Tạo product mới - thay categoryId bằng _id của category vừa tạo
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "title": "iPhone 15 Pro",
+  "price": 29000000,
+  "description": "Điện thoại Apple iPhone 15 Pro",
+  "categoryId": "69bce53d21967859ee7a0a29",
+  "images": []
+}
+
+### ========== INVENTORIES ==========
+
+### GET tất cả inventories (join với product)
+GET {{baseUrl}}/inventories
+
+###
+
+### GET inventory theo ID
+GET {{baseUrl}}/inventories/69bce57621967859ee7a0a32
+
+###
+
+### ADD STOCK - Tăng stock theo quantity
+POST {{baseUrl}}/inventories/add_stock
+Content-Type: application/json
+
+{
+  "product": "69bce57521967859ee7a0a30",
+  "quantity": 50
+}
+
+###
+
+### REMOVE STOCK - Giảm stock theo quantity
+POST {{baseUrl}}/inventories/remove_stock
+Content-Type: application/json
+
+{
+  "product": "69bce57521967859ee7a0a30",
+  "quantity": 10
+}
+
+###
+
+### RESERVATION - Giảm stock và tăng reserved
+POST {{baseUrl}}/inventories/reservation
+Content-Type: application/json
+
+{
+  "product": "69bce57521967859ee7a0a30",
+  "quantity": 5
+}
+
+###
+
+### SOLD - Giảm reserved và tăng soldCount
+POST {{baseUrl}}/inventories/sold
+Content-Type: application/json
+
+{
+  "product": "69bce57521967859ee7a0a30",
+  "quantity": 5
+}
